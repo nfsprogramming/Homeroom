@@ -1,0 +1,1503 @@
+diff -ruN /tmp/o/Homeroom-main/src/components/app-shell.tsx src/components/app-shell.tsx
+--- /tmp/o/Homeroom-main/src/components/app-shell.tsx	2026-10-27 07:07:51.000000000 +0000
++++ src/components/app-shell.tsx	2026-12-31 21:29:39.778313868 +0000
+@@ -66,49 +66,25 @@
+ 
+   return (
+     <div className="flex min-h-dvh">
+-      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col bg-sidebar text-sidebar-foreground md:flex">
+-        <div className="px-5 pt-8 pb-6">
+-          <p className="font-display text-3xl tracking-tight italic">Homeroom</p>
+-          <p className="mt-1 text-xs tracking-widest text-sidebar-muted uppercase">
+-            {schoolName}
+-          </p>
+-        </div>
+-        <nav className="flex flex-1 flex-col gap-1 px-3">
+-          {NAV.map((item) => {
+-            const active =
+-              item.to === "/"
+-                ? pathname === "/"
+-                : pathname === item.to || pathname.startsWith(`${item.to}/`);
+-            const Icon = item.icon;
+-            return (
++      <div className="flex min-w-0 flex-1 flex-col">
++        <header className="surface-card sticky top-4 z-30 mx-4 flex h-16 items-center justify-between gap-4 rounded-full px-6 md:mx-auto md:w-[calc(100%-4rem)] md:max-w-[41rem]">
++          <div className="min-w-0">
++            <p className="text-xl font-bold">Homeroom</p>
++            <p className="truncate text-xs text-muted-foreground">{schoolName}</p>
++          </div>
++          <nav className="hidden gap-2 md:flex">
++            {NAV.map((item) => (
+               <Link
+                 key={item.to}
+                 to={item.to}
+-                className={cn(
+-                  "pressable flex h-11 items-center gap-3 rounded-md px-3 text-sm font-medium",
+-                  active
+-                    ? "bg-sidebar-hover text-sidebar-foreground"
+-                    : "text-sidebar-muted hover:bg-sidebar-hover hover:text-sidebar-foreground",
+-                )}
++                viewTransition
++                activeOptions={{ exact: item.to === "/" }}
++                className="pressable rounded-full px-4 py-2 text-xl text-foreground hover:bg-white/50 [&.active]:bg-white/80"
+               >
+-                <Icon className="size-4" />
+-                {item.label}
++                {item.to === "/" ? "Today" : item.to === "/attendance" ? "Roll" : item.label}
+               </Link>
+-            );
+-          })}
+-        </nav>
+-        <div className="px-5 py-6 text-xs text-sidebar-muted">{user.email}</div>
+-      </aside>
+-
+-      <div className="flex min-w-0 flex-1 flex-col">
+-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border bg-background/90 px-4 backdrop-blur-sm md:h-16 md:px-8">
+-          <div className="md:hidden">
+-            <p className="font-display text-xl italic leading-none">Homeroom</p>
+-            <p className="text-xs text-muted-foreground">{schoolName}</p>
+-          </div>
+-          <p className="hidden text-sm text-muted-foreground md:block">
+-            Student attendance register
+-          </p>
++            ))}
++          </nav>
+           <DropdownMenu>
+             <DropdownMenuTrigger asChild>
+               <Button variant="ghost" size="icon-sm" aria-label="More">
+@@ -133,12 +109,14 @@
+           </DropdownMenu>
+         </header>
+ 
+-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-24 md:px-8 md:pt-8 md:pb-12">
+-          {children}
++        <main className="mx-auto w-full max-w-[45rem] flex-1 px-4 pt-6 pb-24 md:px-8 md:pt-8 md:pb-12">
++          <div key={pathname} className="page-in">
++            {children}
++          </div>
+         </main>
+       </div>
+ 
+-      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 backdrop-blur-sm md:hidden">
++      <nav className="fixed inset-x-0 bottom-0 z-40 surface-card rounded-t-2xl md:hidden">
+         <ul className="grid grid-cols-4 pb-[env(safe-area-inset-bottom)]">
+           {NAV.map((item) => {
+             const active =
+@@ -150,8 +128,9 @@
+               <li key={item.to}>
+                 <Link
+                   to={item.to}
++                  viewTransition
+                   className={cn(
+-                    "flex min-h-14 flex-col items-center justify-center gap-1 text-xs font-medium",
++                    "flex min-h-14 flex-col items-center justify-center gap-2 text-xs font-medium",
+                     active ? "text-primary" : "text-muted-foreground",
+                   )}
+                 >
+@@ -197,10 +176,10 @@
+   if (user) return null;
+ 
+   return (
+-    <main className="grid min-h-dvh place-items-center bg-muted/40 px-4 py-10">
+-      <section className="w-full max-w-md rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-9">
+-        <p className="font-display text-3xl italic">Homeroom</p>
+-        <h1 className="mt-7 text-2xl">
++    <main className="grid min-h-dvh place-items-center px-4 py-10">
++      <section className="animate-in fade-in-0 zoom-in-95 slide-in-from-bottom-4 duration-500 w-full max-w-md surface-card rounded-2xl p-6 sm:p-10">
++        <p className="text-3xl font-bold">Homeroom</p>
++        <h1 className="mt-8 text-2xl">
+           {registering ? "Set up your school" : "Welcome back"}
+         </h1>
+         <p className="mt-2 text-sm text-muted-foreground">
+@@ -209,8 +188,8 @@
+             : "Sign in to your school's attendance register."}
+         </p>
+         {error ? (
+-          <p role="alert" className="mt-5 rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
+-            {error}. Check that the Python API is running and VITE_API_URL is configured.
++          <p role="alert" className="mt-6 rounded-2xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
++            {error}. Please try again in a moment.
+           </p>
+         ) : null}
+         <form className="mt-6 grid gap-4" onSubmit={(event) => void submit(event)}>
+@@ -260,7 +239,7 @@
+         </form>
+         <button
+           type="button"
+-          className="mt-5 min-h-11 w-full text-sm text-muted-foreground hover:text-foreground"
++          className="mt-6 min-h-12 w-full text-sm text-muted-foreground hover:text-foreground"
+           onClick={() => setRegistering((value) => !value)}
+         >
+           {registering ? "Already have an account? Sign in" : "New school? Create an account"}
+diff -ruN /tmp/o/Homeroom-main/src/components/avatar-mark.tsx src/components/avatar-mark.tsx
+--- /tmp/o/Homeroom-main/src/components/avatar-mark.tsx	2026-10-27 07:07:51.000000000 +0000
++++ src/components/avatar-mark.tsx	2026-12-31 21:29:39.774684095 +0000
+@@ -21,7 +21,7 @@
+   return (
+     <span
+       className={cn(
+-        "inline-flex size-10 shrink-0 items-center justify-center rounded-md text-xs font-semibold tracking-wide",
++        "inline-flex size-10 shrink-0 items-center justify-center rounded-full text-xs font-semibold tracking-wide",
+         ACCENT[accent],
+         className,
+       )}
+diff -ruN /tmp/o/Homeroom-main/src/components/class-bar-chart.tsx src/components/class-bar-chart.tsx
+--- /tmp/o/Homeroom-main/src/components/class-bar-chart.tsx	2026-10-27 07:07:51.000000000 +0000
++++ src/components/class-bar-chart.tsx	2026-12-31 21:29:39.773803850 +0000
+@@ -54,7 +54,7 @@
+               if (!active || !payload?.[0]) return null;
+               const row = payload[0].payload as ClassBarPoint;
+               return (
+-                <div className="rounded-md border border-border bg-card px-3 py-2 text-xs shadow-border">
++                <div className="rounded-2xl border border-white bg-white/60 px-4 py-2 text-xs shadow-border">
+                   <p className="font-medium">{row.label}</p>
+                   <p className="tabular-nums text-muted-foreground">{row.rate}%</p>
+                 </div>
+diff -ruN /tmp/o/Homeroom-main/src/components/confirm.ts src/components/confirm.ts
+--- /tmp/o/Homeroom-main/src/components/confirm.ts	1970-01-01 00:00:00.000000000 +0000
++++ src/components/confirm.ts	2026-12-31 21:25:01.865049675 +0000
+@@ -0,0 +1,28 @@
++export function confirmAction(message: string): Promise<boolean> {
++  return new Promise((resolve) => {
++    const dialog = document.createElement("dialog");
++    dialog.className = "surface-card confirm-dialog";
++    const text = document.createElement("p");
++    text.textContent = message;
++    const form = document.createElement("form");
++    form.method = "dialog";
++    form.className = "mt-6 flex justify-end gap-2";
++    for (const [value, label, style] of [
++      ["cancel", "Cancel", "bg-muted"],
++      ["ok", "Delete", "bg-absent text-white"],
++    ] as const) {
++      const button = document.createElement("button");
++      button.value = value;
++      button.textContent = label;
++      button.className = `h-12 rounded-full px-6 text-sm font-semibold ${style}`;
++      form.append(button);
++    }
++    dialog.append(text, form);
++    dialog.addEventListener("close", () => {
++      dialog.remove();
++      resolve(dialog.returnValue === "ok");
++    });
++    document.body.append(dialog);
++    dialog.showModal();
++  });
++}
+diff -ruN /tmp/o/Homeroom-main/src/components/heatmap.tsx src/components/heatmap.tsx
+--- /tmp/o/Homeroom-main/src/components/heatmap.tsx	2026-10-27 07:07:51.000000000 +0000
++++ src/components/heatmap.tsx	2026-12-31 21:29:39.775355659 +0000
+@@ -35,13 +35,13 @@
+   }
+ 
+   return (
+-    <div className="flex flex-col gap-3">
+-      <div className="grid grid-cols-5 gap-1 text-center text-xs text-muted-foreground">
++    <div className="flex flex-col gap-4">
++      <div className="grid grid-cols-5 gap-2 text-center text-xs text-muted-foreground">
+         {["Mon", "Tue", "Wed", "Thu", "Fri"].map((d) => (
+           <span key={d}>{d}</span>
+         ))}
+       </div>
+-      <div className="flex flex-col gap-1">
++      <div className="flex flex-col gap-2">
+         {weeks.map((week, i) => {
+           const cells: Array<string | null> = [null, null, null, null, null];
+           for (const iso of week) {
+@@ -49,7 +49,7 @@
+             if (day >= 1 && day <= 5) cells[day - 1] = iso;
+           }
+           return (
+-            <div key={i} className="grid grid-cols-5 gap-1">
++            <div key={i} className="grid grid-cols-5 gap-2">
+               {cells.slice(0, 5).map((iso, j) => {
+                 if (!iso) return <span key={`e-${j}`} className="aspect-square" />;
+                 const status = records[recKey(studentId, iso)];
+@@ -68,10 +68,10 @@
+           );
+         })}
+       </div>
+-      <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
++      <div className="flex flex-wrap gap-4 text-xs text-muted-foreground">
+         {(Object.keys(CELL) as Status[]).map((s) => (
+-          <span key={s} className="inline-flex items-center gap-1.5">
+-            <span className={cn("size-2.5 rounded-sm", CELL[s])} />
++          <span key={s} className="inline-flex items-center gap-2">
++            <span className={cn("size-2 rounded-sm", CELL[s])} />
+             {STATUS_META[s].label}
+           </span>
+         ))}
+diff -ruN /tmp/o/Homeroom-main/src/components/status-picker.tsx src/components/status-picker.tsx
+--- /tmp/o/Homeroom-main/src/components/status-picker.tsx	2026-10-27 07:07:51.000000000 +0000
++++ src/components/status-picker.tsx	2026-12-31 21:29:39.772263584 +0000
+@@ -20,7 +20,7 @@
+   name: string;
+ }) {
+   return (
+-    <div role="group" aria-label={`Attendance for ${name}`} className="grid grid-cols-4 gap-1.5">
++    <div role="group" aria-label={`Attendance for ${name}`} className="grid grid-cols-4 gap-2">
+       {STATUSES.map((status) => {
+         const selected = value === status;
+         return (
+@@ -30,10 +30,10 @@
+             aria-pressed={selected}
+             onClick={() => (selected && onClear ? onClear() : onChange(status))}
+             className={cn(
+-              "pressable h-11 rounded-md border text-xs font-medium sm:text-sm",
++              "pressable h-12 rounded-full border text-xs font-medium sm:text-sm",
+               selected
+                 ? SELECTED[status]
+-                : "border-border bg-card text-muted-foreground hover:bg-muted",
++                : "border-border bg-white/60 text-muted-foreground hover:bg-muted",
+             )}
+           >
+             <span className="sm:hidden">{STATUS_META[status].short}</span>
+diff -ruN /tmp/o/Homeroom-main/src/components/student-detail.tsx src/components/student-detail.tsx
+--- /tmp/o/Homeroom-main/src/components/student-detail.tsx	2026-10-27 07:07:51.000000000 +0000
++++ src/components/student-detail.tsx	2026-12-31 21:29:39.776976077 +0000
+@@ -45,7 +45,7 @@
+     <Dialog open={open} onOpenChange={onOpenChange}>
+       <DialogContent className="max-h-[85vh] overflow-y-auto">
+         <DialogHeader>
+-          <div className="flex items-center gap-3">
++          <div className="flex items-center gap-4">
+             <AvatarMark
+               first={student.firstName}
+               last={student.lastName}
+@@ -64,7 +64,7 @@
+ 
+         <div className="flex items-end justify-between gap-4 border-b border-border pb-4">
+           <div>
+-            <p className="text-xs tracking-wide text-muted-foreground uppercase">
++            <p className="text-xs text-muted-foreground">
+               Attendance
+             </p>
+             <p className="font-display text-4xl tracking-tight tabular-nums">
+@@ -78,7 +78,7 @@
+ 
+         <div className="grid grid-cols-4 gap-2">
+           {tiles.map((t) => (
+-            <div key={t.key} className="rounded-lg bg-muted/70 px-2 py-3 text-center">
++            <div key={t.key} className="rounded-2xl bg-muted/70 px-2 py-4 text-center">
+               <p className="text-lg font-medium tabular-nums">{t.value}</p>
+               <p className="text-xs text-muted-foreground">{t.label}</p>
+             </div>
+@@ -86,7 +86,7 @@
+         </div>
+ 
+         <div>
+-          <p className="mb-3 text-xs tracking-wide text-muted-foreground uppercase">
++          <p className="mb-4 text-xs text-muted-foreground">
+             {formatLong(from).split(",")[1] ? "Term calendar" : "Calendar"}
+           </p>
+           <AttendanceHeatmap
+diff -ruN /tmp/o/Homeroom-main/src/components/trend-chart.tsx src/components/trend-chart.tsx
+--- /tmp/o/Homeroom-main/src/components/trend-chart.tsx	2026-10-27 07:07:51.000000000 +0000
++++ src/components/trend-chart.tsx	2026-12-31 21:29:39.773346507 +0000
+@@ -61,7 +61,7 @@
+               if (!active || !payload?.[0]) return null;
+               const row = payload[0].payload as (typeof data)[number];
+               return (
+-                <div className="rounded-md border border-border bg-card px-3 py-2 text-xs shadow-border">
++                <div className="rounded-2xl border border-white bg-white/60 px-4 py-2 text-xs shadow-border">
+                   <p className="font-medium text-foreground">{row.label}</p>
+                   <p className="tabular-nums text-muted-foreground">
+                     {row.rate === null ? "No roll" : `${row.rate}% present`}
+diff -ruN /tmp/o/Homeroom-main/src/components/ui/badge.tsx src/components/ui/badge.tsx
+--- /tmp/o/Homeroom-main/src/components/ui/badge.tsx	2026-10-27 07:07:51.000000000 +0000
++++ src/components/ui/badge.tsx	2026-12-31 21:25:01.878883171 +0000
+@@ -3,7 +3,7 @@
+ import { cn } from "@/lib/utils";
+ 
+ const badgeVariants = cva(
+-  "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium tracking-wide",
++  "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium tracking-wide",
+   {
+     variants: {
+       variant: {
+diff -ruN /tmp/o/Homeroom-main/src/components/ui/button.tsx src/components/ui/button.tsx
+--- /tmp/o/Homeroom-main/src/components/ui/button.tsx	2026-10-27 07:07:51.000000000 +0000
++++ src/components/ui/button.tsx	2026-12-31 21:28:57.413224698 +0000
+@@ -4,15 +4,15 @@
+ import { cn } from "@/lib/utils";
+ 
+ const buttonVariants = cva(
+-  "pressable inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring/60 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
++  "pressable inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring/60 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+   {
+     variants: {
+       variant: {
+-        default: "bg-primary text-primary-foreground hover:bg-primary/90",
++        default: "bg-foreground text-white hover:bg-foreground/90",
+         secondary:
+           "bg-secondary text-secondary-foreground hover:bg-secondary/80",
+         outline:
+-          "border border-border bg-card text-foreground hover:bg-muted",
++          "border border-white bg-white/60 text-foreground shadow-border backdrop-blur-xl hover:bg-white",
+         ghost: "text-foreground hover:bg-muted",
+         sidebar:
+           "text-sidebar-foreground/80 hover:bg-sidebar-hover hover:text-sidebar-foreground",
+@@ -21,11 +21,11 @@
+         link: "text-primary underline-offset-4 hover:underline",
+       },
+       size: {
+-        default: "h-11 px-4",
+-        sm: "h-9 px-3 text-sm",
+-        lg: "h-12 px-5",
+-        icon: "size-11",
+-        "icon-sm": "size-9",
++        default: "h-12 px-4",
++        sm: "h-10 px-4 text-sm",
++        lg: "h-12 px-6",
++        icon: "size-12",
++        "icon-sm": "size-10",
+       },
+     },
+     defaultVariants: {
+diff -ruN /tmp/o/Homeroom-main/src/components/ui/card.tsx src/components/ui/card.tsx
+--- /tmp/o/Homeroom-main/src/components/ui/card.tsx	2026-10-27 07:07:51.000000000 +0000
++++ src/components/ui/card.tsx	2026-12-31 21:25:01.880344093 +0000
+@@ -19,7 +19,7 @@
+   HTMLDivElement,
+   React.HTMLAttributes<HTMLDivElement>
+ >(({ className, ...props }, ref) => (
+-  <div ref={ref} className={cn("flex flex-col gap-1 p-5 pb-0", className)} {...props} />
++  <div ref={ref} className={cn("flex flex-col gap-2 p-6 pb-0", className)} {...props} />
+ ));
+ CardHeader.displayName = "CardHeader";
+ 
+@@ -29,7 +29,7 @@
+ >(({ className, ...props }, ref) => (
+   <h3
+     ref={ref}
+-    className={cn("font-display text-lg font-medium tracking-tight", className)}
++    className={cn("font-display text-lg font-bold tracking-tight", className)}
+     {...props}
+   />
+ ));
+@@ -47,7 +47,7 @@
+   HTMLDivElement,
+   React.HTMLAttributes<HTMLDivElement>
+ >(({ className, ...props }, ref) => (
+-  <div ref={ref} className={cn("p-5", className)} {...props} />
++  <div ref={ref} className={cn("p-6", className)} {...props} />
+ ));
+ CardContent.displayName = "CardContent";
+ 
+diff -ruN /tmp/o/Homeroom-main/src/components/ui/dialog.tsx src/components/ui/dialog.tsx
+--- /tmp/o/Homeroom-main/src/components/ui/dialog.tsx	2026-10-27 07:07:51.000000000 +0000
++++ src/components/ui/dialog.tsx	2026-12-31 21:25:01.878474928 +0000
+@@ -32,7 +32,7 @@
+     <DialogPrimitive.Content
+       ref={ref}
+       className={cn(
+-        "fixed top-1/2 left-1/2 z-50 grid w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 rounded-2xl border border-border bg-card p-6 shadow-border duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
++        "fixed top-1/2 left-1/2 z-50 grid w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 rounded-2xl border border-white bg-white/80 shadow-2xl backdrop-blur-2xl p-6 shadow-border duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
+         className,
+       )}
+       {...props}
+@@ -49,7 +49,7 @@
+ 
+ function DialogHeader({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
+   return (
+-    <div className={cn("flex flex-col gap-1.5 pr-6", className)} {...props} />
++    <div className={cn("flex flex-col gap-2 pr-6", className)} {...props} />
+   );
+ }
+ 
+diff -ruN /tmp/o/Homeroom-main/src/components/ui/dropdown-menu.tsx src/components/ui/dropdown-menu.tsx
+--- /tmp/o/Homeroom-main/src/components/ui/dropdown-menu.tsx	2026-10-27 07:07:51.000000000 +0000
++++ src/components/ui/dropdown-menu.tsx	2026-12-31 21:25:01.877888022 +0000
+@@ -15,7 +15,7 @@
+       ref={ref}
+       sideOffset={sideOffset}
+       className={cn(
+-        "z-50 min-w-44 overflow-hidden rounded-lg border border-border bg-card p-1 text-foreground shadow-border data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
++        "z-50 min-w-44 overflow-hidden rounded-lg border border-white bg-white/80 shadow-2xl backdrop-blur-2xl p-2 text-foreground shadow-border data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
+         className,
+       )}
+       {...props}
+@@ -31,7 +31,7 @@
+   <DropdownMenuPrimitive.Item
+     ref={ref}
+     className={cn(
+-      "flex cursor-pointer items-center gap-2 rounded-md px-3 py-2 text-sm outline-none select-none focus:bg-muted data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
++      "flex cursor-pointer items-center gap-2 rounded-sm px-4 py-2 text-sm outline-none select-none focus:bg-muted data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+       className,
+     )}
+     {...props}
+diff -ruN /tmp/o/Homeroom-main/src/components/ui/input.tsx src/components/ui/input.tsx
+--- /tmp/o/Homeroom-main/src/components/ui/input.tsx	2026-10-27 07:07:51.000000000 +0000
++++ src/components/ui/input.tsx	2026-12-31 21:25:01.879798004 +0000
+@@ -6,7 +6,7 @@
+     <input
+       type={type}
+       className={cn(
+-        "flex h-11 w-full rounded-md border border-border bg-card px-3 text-sm text-foreground outline-none transition-shadow duration-150 placeholder:text-subtle focus-visible:ring-2 focus-visible:ring-ring/40 disabled:cursor-not-allowed disabled:opacity-50",
++        "flex h-12 w-full rounded-full border border-border bg-white/80 px-4 text-sm text-foreground outline-none transition-shadow duration-150 placeholder:text-subtle focus-visible:ring-2 focus-visible:ring-ring/40 disabled:cursor-not-allowed disabled:opacity-50",
+         className,
+       )}
+       ref={ref}
+diff -ruN /tmp/o/Homeroom-main/src/lib/error-component.tsx src/lib/error-component.tsx
+--- /tmp/o/Homeroom-main/src/lib/error-component.tsx	2026-10-27 07:07:51.000000000 +0000
++++ src/lib/error-component.tsx	2026-12-31 21:25:01.881520734 +0000
+@@ -13,7 +13,7 @@
+   return (
+     <main
+       className={
+-        "flex min-h-screen flex-col items-center justify-center gap-3 px-6 text-center " +
++        "flex min-h-screen flex-col items-center justify-center gap-4 px-6 text-center " +
+         "bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-50"
+       }
+     >
+diff -ruN /tmp/o/Homeroom-main/src/routes/__root.tsx src/routes/__root.tsx
+--- /tmp/o/Homeroom-main/src/routes/__root.tsx	2026-10-27 07:07:51.000000000 +0000
++++ src/routes/__root.tsx	2026-12-31 21:29:39.765241787 +0000
+@@ -13,7 +13,7 @@
+       { charSet: "utf-8" },
+       { name: "viewport", content: "width=device-width, initial-scale=1" },
+       { title: APP_NAME },
+-      { name: "theme-color", content: "#16201e" },
++      { name: "theme-color", content: "#b9c8ff" },
+       {
+         name: "description",
+         content: "A private attendance register for your school.",
+@@ -32,7 +32,7 @@
+       },
+       {
+         rel: "stylesheet",
+-        href: "https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Public+Sans:wght@400;500;600&display=swap",
++        href: "https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;500;600;700&display=swap",
+       },
+     ],
+   }),
+diff -ruN /tmp/o/Homeroom-main/src/routes/attendance.tsx src/routes/attendance.tsx
+--- /tmp/o/Homeroom-main/src/routes/attendance.tsx	2026-10-27 07:07:51.000000000 +0000
++++ src/routes/attendance.tsx	2026-12-31 21:29:39.769440160 +0000
+@@ -95,16 +95,16 @@
+       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+         <div>
+           <p className="text-sm text-muted-foreground">Take roll</p>
+-          <h1 className="mt-1 text-3xl sm:text-4xl">
++          <h1 className="mt-2 text-3xl sm:text-5xl">
+             {activeClass ? `${activeClass.grade} ${activeClass.name}` : "Select a class"}
+           </h1>
+           {activeClass ? (
+-            <p className="mt-1 text-sm text-muted-foreground">
++            <p className="mt-2 text-sm text-muted-foreground">
+               {activeClass.teacher} · Room {activeClass.room}
+             </p>
+           ) : null}
+         </div>
+-        <div className="flex items-center gap-1">
++        <div className="flex items-center gap-2">
+           <Button
+             variant="outline"
+             size="icon"
+@@ -128,7 +128,7 @@
+         </div>
+       </div>
+ 
+-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:px-0">
++      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2 md:mx-0 md:px-0">
+         {classes.map((c) => {
+           const ids = students.filter((s) => s.classId === c.id).map((s) => s.id);
+           const done = dayCompletion(ids, date, records);
+@@ -139,15 +139,15 @@
+               type="button"
+               onClick={() => setClass(c.id)}
+               className={cn(
+-                "pressable flex h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-medium",
++                "pressable flex h-12 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-medium",
+                 active
+-                  ? "border-primary bg-primary text-primary-foreground"
+-                  : "border-border bg-card text-foreground hover:bg-muted",
++                  ? "border-foreground bg-foreground text-white"
++                  : "border-white bg-white/60 text-foreground hover:bg-muted",
+               )}
+             >
+               {c.grade} {c.name}
+               {school && done.total > 0 && done.marked === done.total ? (
+-                <Check className="size-3.5" />
++                <Check className="size-4" />
+               ) : null}
+             </button>
+           );
+@@ -155,18 +155,18 @@
+       </div>
+ 
+       {!school ? (
+-        <div className="rounded-2xl border border-border bg-card px-5 py-10 text-center">
+-          <p className="font-display text-2xl">No school today</p>
++        <div className="surface-card rounded-2xl px-6 py-10 text-center">
++          <p className="text-3xl font-semibold">No school today</p>
+           <p className="mt-2 text-sm text-muted-foreground">
+             Weekends are skipped in the register. Jump to the last school day.
+           </p>
+-          <Button className="mt-5" onClick={() => setDate(shiftSchoolDay(date, -1))}>
++          <Button className="mt-6" onClick={() => setDate(shiftSchoolDay(date, -1))}>
+             Last school day
+           </Button>
+         </div>
+       ) : (
+         <>
+-          <div className="flex flex-wrap items-center justify-between gap-3">
++          <div className="flex flex-wrap items-center justify-between gap-4">
+             <p className="text-sm text-muted-foreground tabular-nums">
+               {marked} of {total} recorded
+             </p>
+@@ -182,7 +182,7 @@
+             </div>
+           </div>
+ 
+-          <div className="h-1.5 overflow-hidden rounded-full bg-muted">
++          <div className="h-2 overflow-hidden rounded-full bg-white">
+             <div
+               className="h-full rounded-full bg-primary transition-[width] duration-200 ease-[var(--ease-smooth-out)]"
+               style={{ width: total === 0 ? "0%" : `${(marked / total) * 100}%` }}
+@@ -203,9 +203,9 @@
+                 return (
+                   <li
+                     key={student.id}
+-                className="surface-card flex flex-col gap-3 rounded-2xl p-4 sm:flex-row sm:items-center"
++                className="surface-card flex flex-col gap-4 rounded-2xl p-4 sm:flex-row sm:items-center"
+                   >
+-                    <div className="flex min-w-0 flex-1 items-center gap-3">
++                    <div className="flex min-w-0 flex-1 items-center gap-4">
+                       <AvatarMark
+                         first={student.firstName}
+                         last={student.lastName}
+@@ -267,10 +267,10 @@
+   cta: string;
+ }) {
+   return (
+-    <div className="rounded-2xl border border-border bg-card px-5 py-12 text-center">
+-      <p className="font-display text-2xl">{title}</p>
++    <div className="surface-card rounded-2xl px-6 py-12 text-center">
++      <p className="text-3xl font-semibold">{title}</p>
+       <p className="mt-2 text-sm text-muted-foreground">{body}</p>
+-      <Button asChild className="mt-5">
++      <Button asChild className="mt-6">
+         <Link to={to}>{cta}</Link>
+       </Button>
+     </div>
+diff -ruN /tmp/o/Homeroom-main/src/routes/index.tsx src/routes/index.tsx
+--- /tmp/o/Homeroom-main/src/routes/index.tsx	2026-10-27 07:07:51.000000000 +0000
++++ src/routes/index.tsx	2026-12-31 21:29:39.771827117 +0000
+@@ -1,48 +1,12 @@
+ import { createFileRoute, Link } from "@tanstack/react-router";
+-import { ArrowRight, ClipboardCheck, TriangleAlert } from "lucide-react";
+-import { AvatarMark } from "@/components/avatar-mark";
+-import { StatusBadge } from "@/components/status-badge";
+-import { TrendChart } from "@/components/trend-chart";
+-import { Badge } from "@/components/ui/badge";
+ import { Button } from "@/components/ui/button";
+-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+-import {
+-  formatLong,
+-  formatMedium,
+-  isSchoolDay,
+-  schoolDays,
+-  TERM_LABEL,
+-  TERM_START,
+-  todayISO,
+-} from "@/lib/dates";
+-import {
+-  AT_RISK_THRESHOLD,
+-  countsFor,
+-  dailyRates,
+-  dayCompletion,
+-  formatRate,
+-  recentAbsences,
+-  reportsForStudents,
+-} from "@/lib/stats";
++import { formatLong, isSchoolDay, schoolDays, TERM_START, todayISO } from "@/lib/dates";
++import { countsFor, dayCompletion, formatRate, reportsForStudents } from "@/lib/stats";
+ import { useAttendanceStore } from "@/lib/store";
+-import { studentName, type ClassAccent } from "@/lib/types";
+-import { cn } from "@/lib/utils";
++import { studentName } from "@/lib/types";
+ 
+ export const Route = createFileRoute("/")({ component: Home });
+ 
+-const STRIPE: Record<ClassAccent, string> = {
+-  teal: "bg-accent-teal",
+-  olive: "bg-accent-olive",
+-  ink: "bg-accent-ink",
+-};
+-
+-function greeting() {
+-  const h = new Date().getHours();
+-  if (h < 12) return "Good morning";
+-  if (h < 17) return "Good afternoon";
+-  return "Good evening";
+-}
+-
+ function Home() {
+   const classes = useAttendanceStore((s) => s.classes);
+   const students = useAttendanceStore((s) => s.students);
+@@ -51,69 +15,76 @@
+   const today = todayISO();
+   const schoolToday = isSchoolDay(today);
+   const termDays = schoolDays(TERM_START, today);
+-  const historyDays = schoolDays(TERM_START, today).filter((d) => d !== today);
+-  const chartDays = historyDays.slice(-15);
+   const allIds = students.map((s) => s.id);
+   const term = countsFor(allIds, termDays, records);
+-  const todayCounts = countsFor(allIds, [today], records);
+-  const points = dailyRates(allIds, chartDays, records);
++  const marked = countsFor(allIds, [today], records).marked;
++  const rows = classes.map((c) => {
++    const ids = students.filter((s) => s.classId === c.id).map((s) => s.id);
++    return { c, ...dayCompletion(ids, today, records) };
++  });
++  const next = rows.find((r) => r.marked < r.total);
+   const atRisk = reportsForStudents(students, termDays, records)
+     .filter((r) => r.atRisk)
+     .sort((a, b) => (a.counts.rate ?? 100) - (b.counts.rate ?? 100));
+-  const recents = recentAbsences(students, historyDays, records, 6);
+-  const classById = new Map(classes.map((c) => [c.id, c]));
+-
+-  const pending = classes
+-    .map((c) => {
+-      const ids = students.filter((s) => s.classId === c.id).map((s) => s.id);
+-      const { marked, total } = dayCompletion(ids, today, records);
+-      return { classroom: c, marked, total };
+-    })
+-    .filter((c) => c.total > 0 && c.marked < c.total);
+-
+-  const kpis = [
+-    {
+-      label: "Year-to-date attendance",
+-      value: formatRate(term.rate),
+-      hint: TERM_LABEL,
+-    },
+-    {
+-      label: "Present today",
+-      value: schoolToday ? String(todayCounts.present + todayCounts.late) : "—",
+-      hint: schoolToday ? `${todayCounts.marked} marked` : "Weekend",
+-    },
+-    {
+-      label: "Absences today",
+-      value: schoolToday ? String(todayCounts.absent) : "—",
+-      hint: `${todayCounts.excused} excused`,
+-    },
+-    {
+-      label: "At risk",
+-      value: String(atRisk.length),
+-      hint: `Below ${AT_RISK_THRESHOLD}%`,
+-    },
+-  ];
+ 
+   return (
+-    <div className="flex flex-col gap-8">
+-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+-        <div>
+-          <p className="text-sm text-muted-foreground">{greeting()}</p>
+-          <h1 className="mt-1 text-3xl sm:text-4xl">{formatLong(today)}</h1>
++    <div className="flex flex-col gap-4">
++      <section className="hero relative left-1/2 -mt-32 w-screen -translate-x-1/2 px-4 pt-32 pb-8 md:px-8">
++        <div className="relative isolate mx-auto max-w-[41rem]">
++          <span aria-hidden className="orb -z-10 top-60 right-20 size-32 bg-[#8b6cff]" />
++          <span aria-hidden className="orb -z-10 top-72 -right-16 size-44 bg-[#ff8fb1]" />
++          <div className="flex flex-wrap items-start justify-between gap-6">
++            <div className="px-4 pt-4">
++              <p className="text-2xl">{formatLong(today)}</p>
++              <h1 className="mt-4 text-8xl leading-none tabular-nums">
++                {schoolToday ? marked : "—"}
++                {schoolToday ? <span className="text-5xl font-medium"> of {allIds.length}</span> : null}
++              </h1>
++              <p className="mt-2 text-2xl">{schoolToday ? "students marked today" : "No school today"}</p>
++              <Button asChild className="mt-6 h-14 w-52 bg-foreground text-xl shadow-none hover:bg-foreground/90">
++                <Link to="/attendance" search={{ classId: next?.c.id }}>Take roll</Link>
++              </Button>
++            </div>
++            <div className="surface-card grid h-66 w-64 place-content-center justify-items-center gap-4 rounded-[2.5rem]">
++              <div className="relative size-44">
++                <svg viewBox="0 0 176 176" className="size-44 -rotate-90" aria-hidden>
++                  <circle cx="88" cy="88" r="80" fill="none" strokeWidth="16" className="stroke-white/70" />
++                  <circle cx="88" cy="88" r="80" fill="none" strokeWidth="16" strokeLinecap="round" pathLength="100" strokeDasharray={`${term.rate ?? 0} 100`} className="ring-draw stroke-primary" />
++                </svg>
++                <p className="absolute inset-0 grid place-items-center text-5xl font-semibold tabular-nums">{formatRate(term.rate)}</p>
++              </div>
++              <p className="text-xl">term attendance</p>
++            </div>
++          </div>
++
++          <div className="mt-8 grid gap-4 sm:grid-cols-3">
++            {rows.map(({ c, marked: done, total }) => {
++              const complete = total > 0 && done === total;
++              return (
++                <Link key={c.id} to="/attendance" search={{ classId: c.id }} className="surface-card pressable flex min-h-48 flex-col rounded-[2rem] p-6">
++                  <span className="text-2xl font-semibold">{c.name} {c.grade.replace(/\D/g, "")}</span>
++                  <span className="text-xl">
++                    {!schoolToday ? "No school" : complete ? "Complete" : done === 0 ? "Not started" : `${done} of ${total}`}
++                  </span>
++                  <span className="mt-6 block h-2 overflow-hidden rounded-full bg-white">
++                    <span className={`block h-2 rounded-full ${complete ? "bg-present" : "bg-primary"}`} style={{ width: `${total ? (done / total) * 100 : 0}%` }} />
++                  </span>
++                  <span className={`mt-6 text-xl font-semibold ${complete ? "text-present" : "text-primary"}`}>
++                    {complete ? "✓ View roll" : done === 0 ? "Start roll →" : "Finish roll →"}
++                  </span>
++                </Link>
++              );
++            })}
++          </div>
+         </div>
+-        <Button asChild>
+-          <Link to="/attendance">
+-            <ClipboardCheck />
+-            Take roll
+-          </Link>
+-        </Button>
+-      </div>
++      </section>
+ 
++      <div className="mx-auto w-full max-w-[41rem]">
+       {classes.length === 0 ? (
+-        <section className="rounded-3xl border border-border bg-card px-6 py-10 sm:px-10">
++        <section className="surface-card rounded-2xl px-6 py-10 sm:px-10">
+           <p className="text-sm font-medium text-primary">Your register is ready</p>
+           <h2 className="mt-2 text-2xl sm:text-3xl">Start with your first class</h2>
+-          <p className="mt-3 max-w-xl text-sm text-muted-foreground">
++          <p className="mt-4 max-w-xl text-sm text-muted-foreground">
+             Add a class and its students to begin taking attendance. Your school’s data is saved securely to its account.
+           </p>
+           <Button asChild className="mt-6">
+@@ -121,205 +92,20 @@
+           </Button>
+         </section>
+       ) : null}
+-
+-      {schoolToday && pending.length > 0 ? (
+-        <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+-          <div className="flex items-start gap-3">
+-            <span className="mt-0.5 flex size-9 items-center justify-center rounded-md bg-late/15 text-late">
+-              <TriangleAlert className="size-4" />
+-            </span>
+-            <div>
+-              <p className="font-medium">
+-                {pending.length === classes.length
+-                  ? "Today’s roll has not been taken"
+-                  : `${pending.length} ${pending.length === 1 ? "class needs" : "classes need"} a roll`}
+-              </p>
+-              <p className="text-sm text-muted-foreground">
+-                {pending.map((p) => p.classroom.grade).join(", ")}
+-              </p>
+-            </div>
+-          </div>
+-          <Button asChild variant="secondary" className="shrink-0">
+-            <Link
+-              to="/attendance"
+-              search={{ classId: pending[0]?.classroom.id }}
+-            >
+-              Continue
+-              <ArrowRight />
+-            </Link>
+-          </Button>
+-        </div>
+-      ) : null}
+-
+-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+-        {kpis.map((k) => (
+-          <Card key={k.label}>
+-            <CardContent className="p-4 sm:p-5">
+-              <p className="text-xs tracking-wide text-muted-foreground uppercase">
+-                {k.label}
+-              </p>
+-              <p className="mt-2 font-display text-3xl tracking-tight tabular-nums">
+-                {k.value}
+-              </p>
+-              <p className="mt-1 text-xs text-muted-foreground">{k.hint}</p>
+-            </CardContent>
+-          </Card>
+-        ))}
++        {atRisk.length > 0 ? (
++          <section className="rounded-[2rem] bg-white p-8">
++            <h2 className="text-3xl">Follow up</h2>
++            <ul className="mt-4 divide-y divide-border">
++              {atRisk.slice(0, 6).map((row) => (
++                <li key={row.student.id} className="flex justify-between gap-4 py-4 text-xl">
++                  <span>{studentName(row.student)}</span>
++                  <span>{formatRate(row.counts.rate)} this term</span>
++                </li>
++              ))}
++            </ul>
++          </section>
++        ) : null}
+       </div>
+-
+-      <div className="grid gap-4 lg:grid-cols-5">
+-        <Card className="lg:col-span-3">
+-          <CardHeader>
+-            <CardTitle>Daily attendance</CardTitle>
+-            <p className="text-sm text-muted-foreground">
+-              School-wide rate, last {chartDays.length} school days
+-            </p>
+-          </CardHeader>
+-          <CardContent>
+-            <TrendChart points={points} />
+-          </CardContent>
+-        </Card>
+-
+-        <Card className="lg:col-span-2">
+-          <CardHeader>
+-            <CardTitle>Recent absences</CardTitle>
+-          </CardHeader>
+-          <CardContent className="flex flex-col gap-3 pt-4">
+-            {recents.length === 0 ? (
+-              <p className="text-sm text-muted-foreground">No absences in range.</p>
+-            ) : (
+-              recents.map((ev) => {
+-                const room = classById.get(ev.student.classId);
+-                return (
+-                  <div
+-                    key={`${ev.student.id}-${ev.date}-${ev.status}`}
+-                    className="flex items-center gap-3"
+-                  >
+-                    <AvatarMark
+-                      first={ev.student.firstName}
+-                      last={ev.student.lastName}
+-                      accent={room?.accent}
+-                      className="size-9"
+-                    />
+-                    <div className="min-w-0 flex-1">
+-                      <p className="truncate text-sm font-medium">
+-                        {studentName(ev.student)}
+-                      </p>
+-                      <p className="text-xs text-muted-foreground">
+-                        {formatMedium(ev.date)}
+-                        {room ? ` · ${room.grade}` : ""}
+-                      </p>
+-                    </div>
+-                    <StatusBadge status={ev.status} />
+-                  </div>
+-                );
+-              })
+-            )}
+-          </CardContent>
+-        </Card>
+-      </div>
+-
+-      <section className="flex flex-col gap-3">
+-        <div className="flex items-baseline justify-between">
+-          <h2 className="text-xl">Classes</h2>
+-          <Link to="/roster" className="text-sm text-muted-foreground hover:text-foreground">
+-            Manage roster
+-          </Link>
+-        </div>
+-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+-          {classes.map((c) => {
+-            const cohort = students.filter((s) => s.classId === c.id);
+-            const ids = cohort.map((s) => s.id);
+-            const termC = countsFor(ids, termDays, records);
+-            const { marked, total } = dayCompletion(ids, today, records);
+-            const rate = termC.rate ?? 0;
+-            return (
+-              <Link
+-                key={c.id}
+-                to="/attendance"
+-                search={{ classId: c.id }}
+-                className="surface-card pressable block overflow-hidden rounded-2xl"
+-              >
+-                <span className={cn("block h-1 w-full", STRIPE[c.accent])} />
+-                <div className="p-5">
+-                  <p className="text-xs tracking-wide text-muted-foreground uppercase">
+-                    {c.grade} · Room {c.room}
+-                  </p>
+-                  <p className="mt-1 font-display text-xl">{c.name}</p>
+-                  <p className="text-sm text-muted-foreground">{c.teacher}</p>
+-                  <div className="mt-4 flex items-center justify-between text-sm">
+-                    <span className="tabular-nums text-muted-foreground">
+-                      {cohort.length} students
+-                    </span>
+-                    <span className="font-medium tabular-nums">
+-                      {formatRate(termC.rate)} term
+-                    </span>
+-                  </div>
+-                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
+-                    <div
+-                      className="h-full rounded-full bg-primary"
+-                      style={{ width: `${Math.min(100, rate)}%` }}
+-                    />
+-                  </div>
+-                  <p className="mt-3 text-xs text-muted-foreground">
+-                    {schoolToday
+-                      ? marked === total && total > 0
+-                        ? "Roll complete today"
+-                        : `${marked} of ${total} marked today`
+-                      : "No school today"}
+-                  </p>
+-                </div>
+-              </Link>
+-            );
+-          })}
+-        </div>
+-      </section>
+-
+-      {atRisk.length > 0 ? (
+-        <section className="flex flex-col gap-3">
+-          <div className="flex items-baseline justify-between">
+-            <h2 className="text-xl">Needs attention</h2>
+-            <Link
+-              to="/reports"
+-              className="text-sm text-muted-foreground hover:text-foreground"
+-            >
+-              Open reports
+-            </Link>
+-          </div>
+-          <Card>
+-            <CardContent className="flex flex-col divide-y divide-border p-0">
+-              {atRisk.slice(0, 6).map((row) => {
+-                const room = classById.get(row.student.classId);
+-                return (
+-                  <div
+-                    key={row.student.id}
+-                    className="flex items-center gap-3 px-5 py-3"
+-                  >
+-                    <AvatarMark
+-                      first={row.student.firstName}
+-                      last={row.student.lastName}
+-                      accent={room?.accent}
+-                      className="size-9"
+-                    />
+-                    <div className="min-w-0 flex-1">
+-                      <p className="truncate text-sm font-medium">
+-                        {studentName(row.student)}
+-                      </p>
+-                      <p className="text-xs text-muted-foreground">
+-                        {room ? `${room.grade} ${room.name}` : ""}
+-                      </p>
+-                    </div>
+-                    <span className="text-sm font-medium tabular-nums">
+-                      {formatRate(row.counts.rate)}
+-                    </span>
+-                    <Badge variant="risk">At risk</Badge>
+-                  </div>
+-                );
+-              })}
+-            </CardContent>
+-          </Card>
+-        </section>
+-      ) : null}
+     </div>
+   );
+ }
+diff -ruN /tmp/o/Homeroom-main/src/routes/reports.tsx src/routes/reports.tsx
+--- /tmp/o/Homeroom-main/src/routes/reports.tsx	2026-10-27 07:07:51.000000000 +0000
++++ src/routes/reports.tsx	2026-12-31 21:29:39.767574271 +0000
+@@ -164,7 +164,7 @@
+           <p className="text-sm text-muted-foreground">
+             {schoolName} · {TERM_LABEL}
+           </p>
+-          <h1 className="mt-1 text-3xl sm:text-4xl">Attendance report</h1>
++          <h1 className="mt-2 text-3xl sm:text-5xl">Attendance report</h1>
+         </div>
+         <Button variant="outline" onClick={exportCsv} disabled={filtered.length === 0}>
+           <Download />
+@@ -172,7 +172,7 @@
+         </Button>
+       </div>
+ 
+-      <div className="flex flex-col gap-3">
++      <div className="flex flex-col gap-4">
+         <div className="-mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:px-0">
+           {PRESETS.map((p) => (
+             <button
+@@ -180,10 +180,10 @@
+               type="button"
+               onClick={() => setSearch({ preset: p.id })}
+               className={cn(
+-                "pressable h-11 shrink-0 rounded-full border px-4 text-sm font-medium",
++                "pressable h-12 shrink-0 rounded-full border px-4 text-sm font-medium",
+                 preset === p.id
+-                  ? "border-primary bg-primary text-primary-foreground"
+-                  : "border-border bg-card hover:bg-muted",
++                  ? "border-foreground bg-foreground text-white"
++                  : "border-white bg-white/60 hover:bg-muted",
+               )}
+             >
+               {p.label}
+@@ -217,14 +217,14 @@
+         </div>
+       </div>
+ 
+-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
++      <div className="grid grid-cols-2 gap-4">
+         <Kpi label="Attendance" value={formatRate(totals.rate)} />
+         <Kpi label="Present + late" value={String(totals.attended)} />
+         <Kpi label="Absences" value={String(totals.absent)} />
+         <Kpi label="At risk" value={String(atRisk)} hint={`Below ${AT_RISK_THRESHOLD}%`} />
+       </div>
+ 
+-      <div className="grid gap-4 lg:grid-cols-2">
++      <div className="grid gap-4">
+         <Card>
+           <CardHeader>
+             <CardTitle>Daily rate</CardTitle>
+@@ -244,9 +244,9 @@
+       </div>
+ 
+       <Card className="overflow-hidden">
+-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-5 py-3">
++        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-6 py-4">
+           <p className="text-sm font-medium tabular-nums">{filtered.length} students</p>
+-          <div className="flex gap-1">
++          <div className="flex gap-2">
+             {(
+               [
+                 ["rate", "Rate"],
+@@ -259,7 +259,7 @@
+                 type="button"
+                 onClick={() => setSort(key)}
+                 className={cn(
+-                  "pressable h-9 rounded-md px-3 text-xs font-medium",
++                  "pressable h-10 rounded-2xl px-4 text-xs font-medium",
+                   sort === key ? "bg-secondary" : "text-muted-foreground hover:bg-muted",
+                 )}
+               >
+@@ -270,15 +270,15 @@
+         </div>
+         <div className="overflow-x-auto">
+           <table className="w-full text-left text-sm">
+-            <thead className="border-b border-border text-xs tracking-wide text-muted-foreground uppercase">
++            <thead className="border-b border-border text-xs text-muted-foreground">
+               <tr>
+-                <th className="px-5 py-3 font-medium">Student</th>
+-                <th className="px-3 py-3 font-medium">Class</th>
+-                <th className="px-3 py-3 text-right font-medium">P</th>
+-                <th className="px-3 py-3 text-right font-medium">L</th>
+-                <th className="px-3 py-3 text-right font-medium">A</th>
+-                <th className="px-3 py-3 text-right font-medium">E</th>
+-                <th className="px-5 py-3 text-right font-medium">Rate</th>
++                <th className="px-6 py-4 font-medium">Student</th>
++                <th className="px-4 py-4 font-medium">Class</th>
++                <th className="px-4 py-4 text-right font-medium">P</th>
++                <th className="px-4 py-4 text-right font-medium">L</th>
++                <th className="px-4 py-4 text-right font-medium">A</th>
++                <th className="px-4 py-4 text-right font-medium">E</th>
++                <th className="px-6 py-4 text-right font-medium">Rate</th>
+               </tr>
+             </thead>
+             <tbody>
+@@ -290,13 +290,13 @@
+                     className="cursor-pointer border-b border-border last:border-0 hover:bg-muted/60"
+                     onClick={() => setDetailId(row.student.id)}
+                   >
+-                    <td className="px-5 py-3">
+-                      <div className="flex items-center gap-3">
++                    <td className="px-6 py-4">
++                      <div className="flex items-center gap-4">
+                         <AvatarMark
+                           first={row.student.firstName}
+                           last={row.student.lastName}
+                           accent={room?.accent}
+-                          className="size-9"
++                          className="size-10"
+                         />
+                         <div>
+                           <p className="font-medium">{studentName(row.student)}</p>
+@@ -306,14 +306,14 @@
+                         </div>
+                       </div>
+                     </td>
+-                    <td className="px-3 py-3 text-muted-foreground">
++                    <td className="px-4 py-4 text-muted-foreground">
+                       {room ? `${room.grade}` : "—"}
+                     </td>
+-                    <td className="px-3 py-3 text-right tabular-nums">{row.counts.present}</td>
+-                    <td className="px-3 py-3 text-right tabular-nums">{row.counts.late}</td>
+-                    <td className="px-3 py-3 text-right tabular-nums">{row.counts.absent}</td>
+-                    <td className="px-3 py-3 text-right tabular-nums">{row.counts.excused}</td>
+-                    <td className="px-5 py-3">
++                    <td className="px-4 py-4 text-right tabular-nums">{row.counts.present}</td>
++                    <td className="px-4 py-4 text-right tabular-nums">{row.counts.late}</td>
++                    <td className="px-4 py-4 text-right tabular-nums">{row.counts.absent}</td>
++                    <td className="px-4 py-4 text-right tabular-nums">{row.counts.excused}</td>
++                    <td className="px-6 py-4">
+                       <div className="flex items-center justify-end gap-2">
+                         {row.atRisk ? <Badge variant="risk">At risk</Badge> : null}
+                         <span className="font-medium tabular-nums">
+@@ -326,7 +326,7 @@
+               })}
+               {filtered.length === 0 ? (
+                 <tr>
+-                  <td colSpan={7} className="px-5 py-10 text-center text-muted-foreground">
++                  <td colSpan={7} className="px-6 py-10 text-center text-muted-foreground">
+                     No students match this filter.
+                   </td>
+                 </tr>
+@@ -355,10 +355,10 @@
+ function Kpi({ label, value, hint }: { label: string; value: string; hint?: string }) {
+   return (
+     <Card>
+-      <CardContent className="p-4 sm:p-5">
+-        <p className="text-xs tracking-wide text-muted-foreground uppercase">{label}</p>
++      <CardContent className="p-4 sm:p-6">
++        <p className="text-xs text-muted-foreground">{label}</p>
+         <p className="mt-2 font-display text-3xl tracking-tight tabular-nums">{value}</p>
+-        {hint ? <p className="mt-1 text-xs text-muted-foreground">{hint}</p> : null}
++        {hint ? <p className="mt-2 text-xs text-muted-foreground">{hint}</p> : null}
+       </CardContent>
+     </Card>
+   );
+@@ -378,10 +378,10 @@
+       type="button"
+       onClick={onClick}
+       className={cn(
+-        "pressable h-11 shrink-0 rounded-full border px-4 text-sm font-medium",
++        "pressable h-12 shrink-0 rounded-full border px-4 text-sm font-medium",
+         active
+-          ? "border-primary bg-primary text-primary-foreground"
+-          : "border-border bg-card hover:bg-muted",
++          ? "border-foreground bg-foreground text-white"
++          : "border-white bg-white/60 hover:bg-muted",
+       )}
+     >
+       {label}
+diff -ruN /tmp/o/Homeroom-main/src/routes/roster.tsx src/routes/roster.tsx
+--- /tmp/o/Homeroom-main/src/routes/roster.tsx	2026-10-27 07:07:51.000000000 +0000
++++ src/routes/roster.tsx	2026-12-31 21:29:39.770963010 +0000
+@@ -1,3 +1,4 @@
++import { confirmAction } from "@/components/confirm";
+ import { useState } from "react";
+ import { createFileRoute } from "@tanstack/react-router";
+ import { Plus, Trash2 } from "lucide-react";
+@@ -40,7 +41,7 @@
+       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+         <div>
+           <p className="text-sm text-muted-foreground">People</p>
+-          <h1 className="mt-1 text-3xl sm:text-4xl">Roster</h1>
++          <h1 className="mt-2 text-3xl sm:text-5xl">Roster</h1>
+         </div>
+         <Button onClick={() => setClassOpen(true)}>
+           <Plus />
+@@ -49,8 +50,8 @@
+       </div>
+ 
+       {classes.length === 0 ? (
+-        <div className="rounded-2xl border border-border bg-card px-5 py-12 text-center">
+-          <p className="font-display text-2xl">No classes</p>
++        <div className="surface-card rounded-2xl px-6 py-12 text-center">
++          <p className="text-3xl font-semibold">No classes</p>
+           <p className="mt-2 text-sm text-muted-foreground">
+             Create a class, then add students to start taking roll.
+           </p>
+@@ -66,12 +67,12 @@
+               );
+             return (
+               <section key={classroom.id} className="surface-card overflow-hidden rounded-2xl">
+-                <header className="flex flex-col gap-3 border-b border-border px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
++                <header className="flex flex-col gap-4 border-b border-border px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+                   <div>
+-                    <p className="text-xs tracking-wide text-muted-foreground uppercase">
++                    <p className="text-xs text-muted-foreground">
+                       {classroom.grade} · Room {classroom.room}
+                     </p>
+-                    <h2 className="font-display text-2xl">{classroom.name}</h2>
++                    <h2 className="text-3xl font-semibold">{classroom.name}</h2>
+                     <p className="text-sm text-muted-foreground">{classroom.teacher}</p>
+                   </div>
+                   <div className="flex gap-2">
+@@ -87,10 +88,10 @@
+                       variant="outline"
+                       size="icon-sm"
+                       aria-label={`Remove ${classroom.grade} ${classroom.name}`}
+-                      onClick={() => {
++                      onClick={async () => {
+                         if (
+-                          !window.confirm(
+-                            `Delete ${classroom.grade} ${classroom.name}? This permanently removes all students in this class and their attendance history.`,
++                          !(await confirmAction(
++                            `Delete ${classroom.grade} ${classroom.name}? This permanently removes all students in this class and their attendance history.`,)
+                           )
+                         ) {
+                           return;
+@@ -107,7 +108,7 @@
+                   </div>
+                 </header>
+                 {cohort.length === 0 ? (
+-                  <p className="px-5 py-8 text-sm text-muted-foreground">
++                  <p className="px-6 py-8 text-sm text-muted-foreground">
+                     No students yet.
+                   </p>
+                 ) : (
+@@ -115,13 +116,13 @@
+                     {cohort.map((student) => (
+                       <li
+                         key={student.id}
+-                        className="flex items-center gap-3 px-5 py-3"
++                        className="flex items-center gap-4 px-6 py-4"
+                       >
+                         <AvatarMark
+                           first={student.firstName}
+                           last={student.lastName}
+                           accent={classroom.accent}
+-                          className="size-9"
++                          className="size-10"
+                         />
+                         <button
+                           type="button"
+@@ -137,10 +138,10 @@
+                           variant="ghost"
+                           size="icon-sm"
+                           aria-label={`Remove ${studentName(student)}`}
+-                          onClick={() => {
++                          onClick={async () => {
+                             if (
+-                              !window.confirm(
+-                                `Remove ${studentName(student)}? This permanently deletes their attendance records.`,
++                              !(await confirmAction(
++                                `Remove ${studentName(student)}? This permanently deletes their attendance records.`,)
+                               )
+                             ) {
+                               return;
+@@ -292,7 +293,7 @@
+                   type="button"
+                   onClick={() => setAccent(a)}
+                   className={cn(
+-                    "size-10 rounded-md border",
++                    "size-10 rounded-2xl border",
+                     a === "teal" && "bg-accent-teal",
+                     a === "olive" && "bg-accent-olive",
+                     a === "ink" && "bg-accent-ink",
+diff -ruN /tmp/o/Homeroom-main/src/styles.css src/styles.css
+--- /tmp/o/Homeroom-main/src/styles.css	2026-10-27 07:07:51.000000000 +0000
++++ src/styles.css	2026-12-31 21:30:32.508440034 +0000
+@@ -2,46 +2,55 @@
+ @import "tw-animate-css";
+ 
+ @theme {
+-  --color-background: #f3efe6;
+-  --color-background-wash: #ebe4d6;
+-  --color-foreground: #1a1814;
+-  --color-card: #fbf8f1;
+-  --color-card-foreground: #1a1814;
+-  --color-muted: #ebe4d6;
+-  --color-muted-foreground: #6f6a60;
+-  --color-subtle: #9a9488;
+-  --color-primary: #234e45;
+-  --color-primary-foreground: #f6f3ea;
+-  --color-secondary: #e8e0d0;
+-  --color-secondary-foreground: #1a1814;
+-  --color-border: #ddd4c4;
+-  --color-ring: #234e45;
+-  --color-sidebar: #16201e;
++  --color-background: #f4f5fc;
++  --color-background-wash: #eef0fb;
++  --color-foreground: #17143a;
++  --color-card: #ffffff;
++  --color-card-foreground: #17143a;
++  --color-muted: #eceefa;
++  --color-muted-foreground: #55527a;
++  --color-subtle: #77749a;
++  --color-primary: #4b2fe0;
++  --color-primary-foreground: #ffffff;
++  --color-secondary: #e8e6fd;
++  --color-secondary-foreground: #2f1c9e;
++  --color-border: #e0e2f2;
++  --color-ring: #4b2fe0;
++  --color-sidebar: #17143a;
+   --color-sidebar-foreground: #ece6d8;
+   --color-sidebar-muted: #8b9a94;
+   --color-sidebar-hover: #1e2c29;
+-  --color-present: #1f6a4c;
++  --color-present: #0b7a55;
+   --color-present-foreground: #f3efe6;
+-  --color-late: #9a5b12;
++  --color-late: #8f5700;
+   --color-late-foreground: #fdf6ec;
+-  --color-absent: #8f2d32;
++  --color-absent: #b4233c;
+   --color-absent-foreground: #fdf6f4;
+-  --color-excused: #5c574e;
++  --color-excused: #55527a;
+   --color-excused-foreground: #f3efe6;
+-  --color-accent-teal: #234e45;
+-  --color-accent-olive: #4a5c49;
+-  --color-accent-ink: #3f3a34;
++  --color-accent-teal: #4b2fe0;
++  --color-accent-olive: #0b7a55;
++  --color-accent-ink: #b4431f;
+ 
+-  --font-sans: "Public Sans", "Segoe UI", system-ui, sans-serif;
+-  --font-display: "Fraunces", "Iowan Old Style", "Palatino Linotype", serif;
++  --font-sans: "Crimson Pro", Georgia, serif;
++  --font-display: "Crimson Pro", Georgia, serif;
+   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+ 
+-  --radius-xs: 0.25rem;
++  --radius-xs: 0.5rem;
+   --radius-sm: 0.5rem;
+-  --radius-md: 0.75rem;
++  --radius-md: 1rem;
+   --radius-lg: 1rem;
+   --radius-xl: 1.5rem;
+   --radius-2xl: 2rem;
++  --color-destructive: #b4233c;
++  --text-xs: 0.875rem;
++  --text-xs--line-height: 1.5rem;
++  --text-sm: 1rem;
++  --text-base: 1.125rem;
++  --text-sm--line-height: 1.5rem;
++  --text-base--line-height: 1.5rem;
++  --text-3xl: 2rem;
++  --text-3xl--line-height: 2.5rem;
+ 
+   --shadow-border:
+     0px 0px 0px 1px rgb(26 24 20 / 0.06),
+@@ -64,11 +73,12 @@
+ 
+   body {
+     background-color: var(--color-background);
+-    background-image: linear-gradient(
+-      180deg,
+-      var(--color-background) 0%,
+-      var(--color-background-wash) 100%
+-    );
++    background-image:
++      linear-gradient(transparent 56%, var(--color-background)),
++      radial-gradient(32rem 32rem at 76% 0%, rgb(106 76 255 / 0.7), transparent 70%),
++      radial-gradient(32rem 24rem at 42% 56%, rgb(25 211 245 / 0.6), transparent 70%),
++      radial-gradient(24rem 28rem at 0% 56%, rgb(255 122 89 / 0.5), transparent 70%),
++      linear-gradient(135deg, #b9c8ff, #f6cbea 56%, #ffe0b0);
+     background-attachment: fixed;
+     color: var(--color-foreground);
+     font-family: var(--font-sans);
+@@ -77,7 +87,7 @@
+ 
+   h1, h2, h3 {
+     font-family: var(--font-display);
+-    font-weight: 500;
++    font-weight: 700;
+     letter-spacing: -0.03em;
+     line-height: 1.15;
+     text-wrap: balance;
+@@ -108,9 +118,19 @@
+   }
+ 
+   .surface-card {
+-    background-color: var(--color-card);
++    background: linear-gradient(135deg, rgb(255 255 255 / 0.8), rgb(255 255 255 / 0.56));
++    -webkit-backdrop-filter: blur(24px) saturate(160%);
++    backdrop-filter: blur(24px) saturate(160%);
++    border: 1px solid rgb(255 255 255 / 0.9);
+     color: var(--color-card-foreground);
+-    box-shadow: var(--shadow-border);
++    box-shadow: inset 0 1px 0 #fff, 0 16px 40px rgb(56 44 140 / 0.12);
++  }
++
++  .hero {
++    background:
++      radial-gradient(32rem 24rem at 88% 8%, rgb(106 76 255 / 0.6), transparent 70%),
++      radial-gradient(32rem 24rem at 48% 100%, rgb(25 211 245 / 0.45), transparent 70%),
++      linear-gradient(135deg, #b9c8ff, #f6cbea 56%, #ffe0b0);
+   }
+ }
+ 
+@@ -123,3 +143,104 @@
+     transition-duration: 0.01ms !important;
+   }
+ }
++
++@media (prefers-reduced-transparency: reduce) {
++  .surface-card { background: #fff; backdrop-filter: none; }
++}
++
++.confirm-dialog { margin: auto; width: min(24rem, calc(100% - 2rem)); padding: 1.5rem; border-radius: 2rem; color: var(--color-foreground); }
++.confirm-dialog::backdrop { background: rgb(23 20 58 / 0.4); }
++
++/* Liquid motion */
++:root {
++  --ease-liquid: cubic-bezier(0.34, 1.3, 0.64, 1);
++}
++
++@keyframes rise {
++  from { opacity: 0; transform: translateY(4rem) scale(0.92); filter: blur(12px); }
++}
++@keyframes drift {
++  50% { background-position: 100% 50%, 0% 50%, 50% 0%, 100% 100%; }
++}
++@keyframes grow {
++  from { width: 0; }
++}
++
++/* page change: each block follows the one before */
++.page-in > div > * { animation: rise 0.9s var(--ease-liquid) backwards; }
++.page-in > div > :nth-child(2) { animation-delay: 80ms; }
++.page-in > div > :nth-child(3) { animation-delay: 160ms; }
++.page-in > div > :nth-child(4) { animation-delay: 240ms; }
++.page-in > div > :nth-child(n + 5) { animation-delay: 320ms; }
++
++.page-in li, .page-in tbody tr { animation: rise 0.5s var(--ease-smooth-out) backwards; }
++
++.hero {
++  background-size: 160% 160%, 160% 160%, 160% 160%, 160% 160%;
++  animation: drift 10s ease-in-out infinite;
++}
++
++.surface-card {
++  transition: translate 0.4s var(--ease-liquid), box-shadow 0.4s var(--ease-smooth-out), scale 0.2s var(--ease-out);
++}
++@media (hover: hover) {
++  a.surface-card:hover { translate: 0 -0.5rem; box-shadow: inset 0 1px 0 #fff, 0 24px 48px rgb(56 44 140 / 0.2); }
++}
++
++.pressable { transition-duration: 300ms; transition-timing-function: var(--ease-liquid); }
++[aria-pressed="true"] { animation: pop 0.4s var(--ease-liquid); }
++@keyframes pop { 50% { scale: 1.12; } }
++
++.rounded-full > .rounded-full[style*="width"] {
++  animation: grow 0.8s var(--ease-smooth-out);
++  transition: width 0.6s var(--ease-smooth-out);
++}
++
++.confirm-dialog[open] { animation: rise 0.4s var(--ease-liquid); }
++[role="dialog"], [role="menu"] { animation-timing-function: var(--ease-liquid); }
++tbody tr { transition: background-color 0.3s var(--ease-out); }
++
++.hero { isolation: isolate; overflow: hidden; }
++.hero {
++  background:
++    linear-gradient(transparent 72%, var(--color-background)),
++    radial-gradient(22rem 22rem at 76% 8%, rgb(106 76 255 / 0.75), transparent 70%),
++    radial-gradient(22rem 18rem at 42% 68%, rgb(25 211 245 / 0.75), transparent 70%),
++    radial-gradient(18rem 20rem at 4% 70%, rgb(255 122 89 / 0.6), transparent 70%),
++    linear-gradient(135deg, #b9c8ff, #f6cbea 56%, #ffe0b0);
++  animation: none;
++}
++.orb { position: absolute; border-radius: 9999px; animation: float 7s ease-in-out infinite alternate; }
++@keyframes float { to { transform: translate(2rem, -3rem) scale(1.15); } }
++
++a.surface-card { position: relative; overflow: hidden; }
++a.surface-card::after {
++  content: "";
++  position: absolute;
++  inset: 0;
++  pointer-events: none;
++  background: linear-gradient(115deg, transparent 32%, rgb(255 255 255 / 0.8) 50%, transparent 68%);
++  translate: -100% 0;
++  transition: translate 0.8s var(--ease-smooth-out);
++}
++a.surface-card:hover::after, a.surface-card:active::after { translate: 100% 0; }
++.pressable:active:not(:disabled) { scale: 0.9; }
++.ring-draw { animation: ring 1.6s var(--ease-smooth-out); }
++@keyframes ring { from { stroke-dasharray: 0 100; } }
++
++/* same card, title and heading shapes as the home screen */
++.page-in .surface-card:not([class*="rounded-["]) { border-radius: 2rem; }
++body { overflow-x: clip; }
++.page-in h1 { font-weight: 600; }
++.page-in h1:not(.text-8xl) { font-size: 3rem; line-height: 3.5rem; }
++
++/* liquid page change: old page melts out, the nav pill flows to the new tab */
++::view-transition-old(root) { animation: melt-out 0.35s var(--ease-smooth-out) both; }
++::view-transition-new(root) { animation: melt-in 0.6s var(--ease-smooth-out) both; }
++@keyframes melt-out { to { opacity: 0; filter: blur(16px); scale: 0.96; } }
++@keyframes melt-in { from { opacity: 0; filter: blur(16px); scale: 1.04; } }
++header nav .active { view-transition-name: nav-pill; }
++::view-transition-group(nav-pill) { animation-duration: 0.6s; animation-timing-function: var(--ease-liquid); }
++@media (prefers-reduced-motion: reduce) {
++  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
++}
